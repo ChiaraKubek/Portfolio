@@ -48,8 +48,37 @@
     }
     if (video.src) {
       var poster = video.poster ? ' poster="' + esc(video.poster) + '"' : "";
-      return '<div class="video-frame reveal"><video controls playsinline preload="metadata"' + poster +
-        ' src="' + esc(video.src) + '"></video></div>';
+      var year = work.year != null ? String(work.year) : "";
+      return '<figure class="video-frame reveal" data-video-player>' +
+        '<div class="video-stage">' +
+          '<video playsinline preload="metadata" tabindex="0"' + poster +
+            ' src="' + esc(video.src) + '" aria-label="' + esc(work.title) + '"></video>' +
+          '<div class="video-hint" aria-hidden="true"><span class="video-hint-fill"></span></div>' +
+          '<div class="video-controls">' +
+            '<button type="button" class="video-play" aria-label="Prehrať">' +
+              '<svg class="video-icon video-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.4v9.2L13 8 5.2 3.4Z"/></svg>' +
+              '<svg class="video-icon video-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5h2.1v9H5v-9Zm3.9 0H11v9H8.9v-9Z"/></svg>' +
+            "</button>" +
+            '<span class="video-time" aria-live="off">0:00 / 0:00</span>' +
+            '<button type="button" class="video-mute" aria-label="Stlmiť zvuk" aria-pressed="false">' +
+              '<svg class="video-icon video-icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z"/><path d="M15.1 9.1a3.4 3.4 0 0 1 0 5.8"/><path d="M17.4 7a6.2 6.2 0 0 1 0 10"/></svg>' +
+              '<svg class="video-icon video-icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z"/><path d="m15.2 9.2 5 5.6M20.2 9.2l-5 5.6"/></svg>' +
+            "</button>" +
+            '<button type="button" class="video-fullscreen" aria-label="Celá obrazovka">' +
+              '<svg class="video-icon video-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5H4.5V8M16 4.5h3.5V8M20 16v3.5h-3.5M4.5 16v3.5H8"/></svg>' +
+              '<svg class="video-icon video-icon-compress" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8H4.5M8 8V4.5M16 8h3.5M16 8V4.5M16 16h3.5M16 16v3.5M8 16H4.5M8 16v3.5"/></svg>' +
+            "</button>" +
+            '<div class="video-scrubber" role="slider" tabindex="0" aria-label="Posun vo videu" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00">' +
+              '<span class="video-scrubber-track"><span class="video-scrubber-fill"></span></span>' +
+              '<span class="video-scrubber-thumb"></span>' +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+        '<figcaption class="video-meta">' +
+          '<span class="video-meta-title">' + esc(work.title) + "</span>" +
+          '<span class="video-meta-info">' + esc(year) + '<span class="video-meta-duration"></span></span>' +
+        "</figcaption>" +
+      "</figure>";
     }
     return "";
   }
@@ -62,13 +91,9 @@
   }
 
   var videos = work.videos || [];
-  var isVideoWork = videos.length > 0 || /^video$/i.test(String(work.type || "").trim());
-  var images = (work.images || []).slice();
-
-  // Cover joins the gallery for non-video works (skip if already listed).
-  if (work.cover && !isVideoWork && images.indexOf(work.cover) === -1) {
-    images.unshift(work.cover);
-  }
+  var images = (work.images || []).filter(function (src) {
+    return src && src !== work.cover;
+  });
 
   root.innerHTML =
     '<a class="back reveal" href="index.html#diela">← všetky diela</a>' +
