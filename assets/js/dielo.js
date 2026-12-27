@@ -64,6 +64,10 @@
               '<svg class="video-icon video-icon-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z"/><path d="M15.1 9.1a3.4 3.4 0 0 1 0 5.8"/><path d="M17.4 7a6.2 6.2 0 0 1 0 10"/></svg>' +
               '<svg class="video-icon video-icon-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.2h3.1L12 5.8v12.4L7.6 14.8H4.5V9.2Z"/><path d="m15.2 9.2 5 5.6M20.2 9.2l-5 5.6"/></svg>' +
             "</button>" +
+            '<div class="video-volume" role="slider" tabindex="0" aria-label="Hlasitosť" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%">' +
+              '<span class="video-volume-track"><span class="video-volume-fill"></span></span>' +
+              '<span class="video-volume-thumb"></span>' +
+            "</div>" +
             '<button type="button" class="video-fullscreen" aria-label="Celá obrazovka">' +
               '<svg class="video-icon video-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5H4.5V8M16 4.5h3.5V8M20 16v3.5h-3.5M4.5 16v3.5H8"/></svg>' +
               '<svg class="video-icon video-icon-compress" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8H4.5M8 8V4.5M16 8h3.5M16 8V4.5M16 16h3.5M16 16v3.5M8 16H4.5M8 16v3.5"/></svg>' +

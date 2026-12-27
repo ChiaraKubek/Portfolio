@@ -1,4 +1,5 @@
 const HIDE_DELAY = 2200;
+const DEFAULT_VOLUME = 0.5;
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -29,16 +30,24 @@ function bindPlayer(frame) {
   const video = frame.querySelector("video");
   const playBtn = frame.querySelector(".video-play");
   const muteBtn = frame.querySelector(".video-mute");
+  const volumeSlider = frame.querySelector(".video-volume");
+  const volumeTrack = frame.querySelector(".video-volume-track");
+  const volumeFill = frame.querySelector(".video-volume-fill");
   const fullscreenBtn = frame.querySelector(".video-fullscreen");
   const timeEl = frame.querySelector(".video-time");
   const scrubber = frame.querySelector(".video-scrubber");
   const track = frame.querySelector(".video-scrubber-track");
   const fill = frame.querySelector(".video-scrubber-fill");
   const durationEl = frame.querySelector(".video-meta-duration");
-  if (!stage || !video || !playBtn || !muteBtn || !fullscreenBtn || !timeEl || !scrubber || !track || !fill) return;
+  if (!stage || !video || !playBtn || !muteBtn || !volumeSlider || !volumeTrack || !volumeFill || !fullscreenBtn || !timeEl || !scrubber || !track || !fill) return;
 
   let hideTimer = 0;
   let scrubbing = false;
+  let adjustingVolume = false;
+  let lastVolume = DEFAULT_VOLUME;
+
+  video.volume = DEFAULT_VOLUME;
+  video.muted = false;
 
   function duration() {
     return Number.isFinite(video.duration) ? video.duration : 0;
@@ -61,11 +70,35 @@ function bindPlayer(frame) {
     playBtn.setAttribute("aria-label", paused ? "Prehrať" : "Pozastaviť");
   }
 
+  function currentVolume() {
+    return video.muted ? 0 : video.volume;
+  }
+
   function setMuteState() {
     const muted = video.muted || video.volume === 0;
+    const shown = currentVolume();
+    const percent = Math.round(shown * 100);
     muteBtn.classList.toggle("is-muted", muted);
     muteBtn.setAttribute("aria-pressed", muted ? "true" : "false");
     muteBtn.setAttribute("aria-label", muted ? "Zapnúť zvuk" : "Stlmiť zvuk");
+    volumeFill.style.width = `${(shown * 100).toFixed(3)}%`;
+    volumeSlider.style.setProperty("--volume", `${(shown * 100).toFixed(3)}%`);
+    volumeSlider.setAttribute("aria-valuenow", String(percent));
+    volumeSlider.setAttribute("aria-valuetext", `${percent}%`);
+  }
+
+  function setVolume(next) {
+    const volume = Math.min(1, Math.max(0, next));
+    video.volume = volume;
+    video.muted = volume === 0;
+    if (volume > 0) lastVolume = volume;
+    setMuteState();
+  }
+
+  function volumeFromClientX(clientX) {
+    const rect = volumeTrack.getBoundingClientRect();
+    const ratio = rect.width > 0 ? (clientX - rect.left) / rect.width : 0;
+    setVolume(ratio);
   }
 
   function setFullscreenState() {
@@ -101,12 +134,12 @@ function bindPlayer(frame) {
 
   function scheduleHide() {
     window.clearTimeout(hideTimer);
-    if (video.paused || video.ended || scrubbing || frame.matches(":hover") || keyboardFocusInside()) {
+    if (video.paused || video.ended || scrubbing || adjustingVolume || frame.matches(":hover") || keyboardFocusInside()) {
       showControls();
       return;
     }
     hideTimer = window.setTimeout(() => {
-      if (!video.paused && !scrubbing && !frame.matches(":hover") && !keyboardFocusInside()) {
+      if (!video.paused && !scrubbing && !adjustingVolume && !frame.matches(":hover") && !keyboardFocusInside()) {
         frame.classList.remove("is-controls-visible");
       }
     }, HIDE_DELAY);
@@ -154,9 +187,71 @@ function bindPlayer(frame) {
   });
 
   muteBtn.addEventListener("click", (event) => {
-    video.muted = !video.muted;
+    if (video.muted || video.volume === 0) {
+      video.muted = false;
+      video.volume = lastVolume > 0 ? lastVolume : DEFAULT_VOLUME;
+    } else {
+      lastVolume = video.volume;
+      video.muted = true;
+    }
     setMuteState();
     releasePointerFocus(event);
+  });
+
+  function beginVolume(clientX, pointerId) {
+    adjustingVolume = true;
+    frame.classList.add("is-adjusting-volume");
+    if (pointerId != null) {
+      try { volumeSlider.setPointerCapture(pointerId); } catch (_) {}
+    }
+    volumeFromClientX(clientX);
+    showControls();
+  }
+
+  function endVolume(event) {
+    if (!adjustingVolume) return;
+    adjustingVolume = false;
+    frame.classList.remove("is-adjusting-volume");
+    if (event && event.pointerId != null && volumeSlider.hasPointerCapture?.(event.pointerId)) {
+      try { volumeSlider.releasePointerCapture(event.pointerId); } catch (_) {}
+    }
+    scheduleHide();
+  }
+
+  volumeSlider.addEventListener("pointerdown", (event) => {
+    if (event.button != null && event.button !== 0) return;
+    event.preventDefault();
+    beginVolume(event.clientX, event.pointerId);
+  });
+
+  volumeSlider.addEventListener("pointermove", (event) => {
+    if (!adjustingVolume) return;
+    volumeFromClientX(event.clientX);
+  });
+
+  volumeSlider.addEventListener("pointerup", endVolume);
+  volumeSlider.addEventListener("pointercancel", endVolume);
+  window.addEventListener("mouseup", endVolume);
+  window.addEventListener("mousemove", (event) => {
+    if (!adjustingVolume) return;
+    volumeFromClientX(event.clientX);
+  });
+
+  volumeSlider.addEventListener("keydown", (event) => {
+    const step = event.shiftKey ? 0.1 : 0.05;
+    if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setVolume((video.muted ? 0 : video.volume) + step);
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setVolume((video.muted ? 0 : video.volume) - step);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setVolume(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      setVolume(1);
+    }
   });
 
   fullscreenBtn.addEventListener("click", (event) => {
@@ -246,7 +341,7 @@ function bindPlayer(frame) {
       }
       frame.classList.remove("is-controls-visible");
       window.setTimeout(() => {
-        if (!video.paused && (frame.matches(":hover") || keyboardFocusInside() || scrubbing)) {
+        if (!video.paused && (frame.matches(":hover") || keyboardFocusInside() || scrubbing || adjustingVolume)) {
           showControls();
         }
       }, 480);

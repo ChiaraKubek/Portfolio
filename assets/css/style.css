@@ -683,6 +683,7 @@ p {
 
 .about-text p {
   font-size: 1.15rem;
+  color: var(--muted);
 }
 
 .about-text .placeholder {
@@ -899,7 +900,8 @@ p {
 }
 
 .video-controls button:focus-visible,
-.video-scrubber:focus-visible {
+.video-scrubber:focus-visible,
+.video-volume:focus-visible {
   outline: 2px solid #e6a856;
   outline-offset: 3px;
 }
@@ -933,7 +935,7 @@ p {
   background: rgba(230, 168, 86, 0.72);
 }
 
-.video-frame:not(.is-paused):not(.is-scrubbing):not(.is-controls-visible):not(:has(:focus-visible)) .video-hint {
+.video-frame:not(.is-paused):not(.is-scrubbing):not(.is-adjusting-volume):not(.is-controls-visible):not(:has(:focus-visible)) .video-hint {
   height: 8px;
   opacity: 1;
 }
@@ -942,7 +944,7 @@ p {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto auto auto;
   align-items: center;
   gap: 0.55rem 0.75rem;
   width: 100%;
@@ -964,6 +966,7 @@ p {
 
 .video-frame.is-paused .video-controls,
 .video-frame.is-scrubbing .video-controls,
+.video-frame.is-adjusting-volume .video-controls,
 .video-frame:has(:focus-visible) .video-controls,
 .video-frame.is-controls-visible .video-controls {
   max-height: 6.5rem;
@@ -1102,6 +1105,45 @@ p {
   pointer-events: none;
 }
 
+.video-volume {
+  --volume: 50%;
+  position: relative;
+  width: 4.4rem;
+  height: 1.05rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.video-volume-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: rgba(216, 207, 194, 0.22);
+  pointer-events: none;
+}
+
+.video-volume-fill {
+  display: block;
+  height: 100%;
+  width: 50%;
+  background: #d8cfc2;
+}
+
+.video-volume-thumb {
+  position: absolute;
+  top: 50%;
+  left: var(--volume);
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #e6a856;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .video-meta {
   display: flex;
   justify-content: space-between;
@@ -1164,10 +1206,15 @@ p {
   .video-controls,
   .video-frame.is-paused .video-controls,
   .video-frame.is-scrubbing .video-controls,
+  .video-frame.is-adjusting-volume .video-controls,
   .video-frame:has(:focus-visible) .video-controls,
   .video-frame.is-controls-visible .video-controls {
-    gap: 0.55rem 0.55rem;
+    gap: 0.55rem 0.45rem;
     padding-inline: 0.7rem;
+  }
+
+  .video-volume {
+    width: 3.2rem;
   }
 }
 

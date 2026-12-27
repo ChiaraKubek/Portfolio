@@ -432,12 +432,7 @@ window.WORKS = [
     "cover": "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/cover.jpg",
     "images": [
       "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/01.jpg",
-      "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/01.svg",
-      "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/02.jpg",
-      "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/02.svg",
-      "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/MT%201.jpg",
-      "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/MT%202.jpg",
-      "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/MT%203.jpg"
+      "assets/img/works/%C5%A0kolske%20prace/makka-tvrdost/02.jpg"
     ],
     "videos": []
   },
